@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/* Design tokens */
+
+@theme{
+ 
+  --color-sidebar:#F8FAFC;                                                                                       
+  --color-background: #FFFFFF;
+  --color-card: #FFFFFF;
+  --color-active:#FFD21E;
+  --color-preview: #E2E8F0;
+  --radius-card: 12px;
+  --radius-button: 8px;
+  --border-card:1px;
+  --border-divider:0.75px
+  --shadow-card:0 1px 2px rgba(0,0,0,0.05);
+}
+
