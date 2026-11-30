@@ -23,7 +23,7 @@ export default function ResetPassword() {
 
   const handleVerify = () => {
     if (otp.join("").length === 6) {
-      navigate("/reset-password");
+      navigate("/Otp");
     }
   };
 
@@ -46,7 +46,7 @@ export default function ResetPassword() {
         <div className="w-full bg-[#0F172BF2] border border-[#FFFFFF]/10 rounded-2xl p-6 mt-8">
           <div className="flex items-center justify-between bg-[#FFFFFF]/5 border border-[#FFFFFF]/10 rounded-xl px-4 py-3">
             <span className="flex 1 min-w-0 truncate text-left text-[#FFFFFF] text-sm">✉️ alex@example.com</span>
-            <button onClick={() => navigate("/forgot-password")} className="shrunk-0 ml-2 text-[#FFFFFF] text-sm underline">
+            <button onClick={() => navigate("/Otp")} className="shrunk-0 ml-2 text-[#FFFFFF] text-sm underline">
               Change
             </button>
           </div>
