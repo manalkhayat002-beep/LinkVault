@@ -20,7 +20,7 @@ export default function Otp() {
   return (
     <div className="max-w-[1536px] mx-auto px-6 pt-[60.86px] pb-[60.88px] bg-[#020618] min-h-screen flex flex-col items-center text-white">
       
-      <span className="bg-[#1d4ed8]/30 border border-[#3b82f6] px-6 py-2.5 rounded-full text-[17px] font-semibold flex items-center gap-2.5">
+      <span className="bg-[#020618]/30 border border-[#3b82f6] px-6 py-2.5 rounded-full text-[17px] font-semibold flex items-center gap-2.5">
         <FiShield className="w-[22px] h-[22px] text-[#60a5fa]" />
         Create New Password
       </span>

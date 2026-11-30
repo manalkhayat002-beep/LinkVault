@@ -23,12 +23,12 @@ export default function ResetPassword() {
 
   const handleVerify = () => {
     if (otp.join("").length === 6) {
-      navigate("/Otp");
+      navigate("/reset-password");
     }
   };
 
   return (
-    // ده اللي بيوسّط الفورم في نص الشاشة زي الفيجما بالظبط
+  
     <div className="w-full min-h-screen bg-[#020618] flex items-center justify-center px-6 py-10">
       <div className="w-full max-w-[460px] mx-auto flex flex-col items-center text-center">
 
@@ -43,10 +43,10 @@ export default function ResetPassword() {
           We sent a 6-digit confirmation code to your email. Enter it below to verify your identity.
         </p>
 
-        <div className="w-full bg-[#020618] border border-[#FFFFFF]/10 rounded-2xl p-6 mt-8">
+        <div className="w-full bg-[#0F172BF2] border border-[#FFFFFF]/10 rounded-2xl p-6 mt-8">
           <div className="flex items-center justify-between bg-[#FFFFFF]/5 border border-[#FFFFFF]/10 rounded-xl px-4 py-3">
-            <span className="text-[#FFFFFF] text-sm">✉️ alex@example.com</span>
-            <button onClick={() => navigate("/forgot-password")} className="text-[#FFFFFF] text-sm underline">
+            <span className="flex 1 min-w-0 truncate text-left text-[#FFFFFF] text-sm">✉️ alex@example.com</span>
+            <button onClick={() => navigate("/forgot-password")} className="shrunk-0 ml-2 text-[#FFFFFF] text-sm underline">
               Change
             </button>
           </div>
@@ -65,7 +65,7 @@ export default function ResetPassword() {
                 value={digit}
                 onChange={(e) => handleChange(e.target.value, index)}
                 onKeyDown={(e) => handleKeyDown(e, index)}
-                className="w-[52px] h-[52px] bg-[#FFFFFF]/10 border border-[#FFFFFF]/10 rounded-lg text-[#FFFFFF] text-center text-xl outline-none"
+                className="flex-1 min-w-0 max-w-[52px] aspect-square bg-[#FFFFFF]/10 border border-[#FFFFFF]/10 rounded-lg text-[#FFFFFF] text-center text-xl outline-none"
               />
             ))}
           </div>
