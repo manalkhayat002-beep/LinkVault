@@ -1,18 +1,34 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark,.dark *));
 
 /* Design tokens */
 
-@theme{
- 
-  --color-sidebar:#F8FAFC;                                                                                       
-  --color-background: #FFFFFF;
-  --color-card: #FFFFFF;
-  --color-active:#FFD21E;
-  --color-preview: #E2E8F0;
+@theme {
+  --color-sidebar: #f8fafc;
+  --color-background: #ffffff;
+  --color-card: #ffffff;
+  --color-active: #ffd21e;
+  --color-preview: #e2e8f0;
   --radius-card: 12px;
   --radius-button: 8px;
-  --border-card:1px;
-  --border-divider:0.75px
-  --shadow-card:0 1px 2px rgba(0,0,0,0.05);
+  --border-card: 1px;
+  --border-divider: 0.75px --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+body{
+  background: #020618;
+  margin: 0;
 }
 
+.dark {
+  --color-background: #020618;
+  --color-card: #0f172a;
+  --color-sidebar: #0f172a;
+  --color-preview: #1e293b;
+  --color-active: #ffd21e;
+
+  --color-text: #ffffff;
+  --color-text-muted: #94a3b8;
+
+  --color-input: #1e293b;
+  --color-input-border: #334155;
+}
