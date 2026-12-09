@@ -1,3 +1,6 @@
+This project was built by me, Manal Khaiat, for Task 3.
+This is my own work, please do not copy it.
+
 # LinkVault
 
 This app is for saving and organizing links.
