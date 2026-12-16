@@ -1,11 +1,26 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { authService } from "../../services/authService";
+import { useGoogleLogin } from "@react-oauth/google";
 
 export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const googleLogin = useGoogleLogin({
+  onSuccess: async (res) => {
+    try {
+      const r = await axios.post(`${import.meta.env.VITE_API_URL}/auth/google`, {
+        credential: res.access_token,
+      })
+      localStorage.setItem("token", r.data.token)
+      navigate("/dashboard")
+    } catch (err) {
+      setError("Google login failed")
+    }
+  },
+  onError: () => setError("Google login failed"),
+})
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -74,7 +89,7 @@ export default function Login() {
         <p className="text-center text-xs my-5 text-[#64748B]">OR CONTINUE WITH</p>
 
         <div className="grid grid-cols-2 gap-3">
-          <button className="py-3 rounded-[8px] text-sm bg-[#1E293B] text-white border border-[#334155]">G Google</button>
+          <button type="button" onClick={() => googleLogin()} className="py-3 rounded-[8px] text-sm bg-[#1E293B] text-white border border-[#334155]">G Google</button>
           <button className="py-3 rounded-[8px] text-sm bg-[#1E293B] text-white border border-[#334155]">GitHub</button>
         </div>
 
