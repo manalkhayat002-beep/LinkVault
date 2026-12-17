@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 import {
   FiUser,
   FiMail,
@@ -12,46 +14,46 @@ import { Link, useNavigate } from "react-router-dom";
 import { authService } from "../../services/authService";
 
 export default function Signup() {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-
-    if (form.password.length < 8)
-      return setError("Password must be at least 8 characters");
-    if (form.password !== form.confirmPassword)
-      return setError("Passwords do not match");
-    if (!/[A-Z]/.test(form.password))
-      return setError("Password must have 1 uppercase letter");
-    if (!/[a-z]/.test(form.password))
-      return setError("Password must have 1 lowercase letter");
-    if (!/[0-9]/.test(form.password))
-      return setError("Password must have 1 number");
-    if (!/[@$!%*?&]/.test(form.password))
-      return setError("Password must have 1 special character (@$!%*?&)");
-
-    setLoading(true);
-    try {
-      await authService.signup(form);
-      navigate("/verify-otp", { state: { email: form.email } });
-    } catch (err) {
-      setError(err.message);
-    }
-    setLoading(false);
-  };
+  const formik = useFormik({
+    initialValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+    validationSchema: Yup.object({
+      name: Yup.string().required("Name is required"),
+      email: Yup.string().email("Invalid email").required("Email is required"),
+      password: Yup.string()
+        .min(8, "Password must be at least 8 characters")
+        .matches(/[A-Z]/, "Password must have 1 uppercase letter")
+        .matches(/[a-z]/, "Password must have 1 lowercase letter")
+        .matches(/[0-9]/, "Password must have 1 number")
+        .matches(
+          /[@$!%*?&]/,
+          "Password must have 1 special character (@$!%*?&)",
+        )
+        .required("Password is required"),
+      confirmPassword: Yup.string()
+        .oneOf([Yup.ref("password")], "Passwords do not match")
+        .required("Confirm your password"),
+    }),
+    onSubmit: async (values) => {
+      setError("");
+      setLoading(true);
+      try {
+        await authService.signup(values);
+        navigate("/verify-otp", { state: { email: values.email } });
+      } catch (err) {
+        setError(err.message);
+      }
+      setLoading(false);
+    },
+  });
 
   return (
     <div className="min-h-screen w-full bg-[#020618] flex justify-center overflow-y-auto">
@@ -72,7 +74,7 @@ export default function Signup() {
           </p>
 
           <div className="bg-[#0F172A] border border-[#1E293B] rounded-[20px] px-[28px] py-[28px] mt-[28px]">
-            <form className="space-y-[18px]" onSubmit={handleSubmit}>
+            <form className="space-y-[18px]" onSubmit={formik.handleSubmit}>
               <div>
                 <label className="text-white text-[13px] font-bold tracking-wide">
                   FULL NAME
@@ -81,12 +83,18 @@ export default function Signup() {
                   <FiUser className="absolute left-[14px] top-1/2 -translate-y-1/2 text-[#94A3B8]" />
                   <input
                     name="name"
-                    value={form.name}
-                    onChange={handleChange}
+                    value={formik.values.name}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                     placeholder="Sarah Connor"
                     className="w-full h-[52px] bg-[#1E293B] border border-[#334155] rounded-[12px] pl-[44px] text-white placeholder:text-[#94A3B8] outline-none focus:border-[#93C5FD]"
                   />
                 </div>
+                {formik.touched.name && formik.errors.name && (
+                  <p className="text-red-400 text-[13px] mt-[6px]">
+                    {formik.errors.name}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -98,12 +106,18 @@ export default function Signup() {
                   <input
                     name="email"
                     type="email"
-                    value={form.email}
-                    onChange={handleChange}
+                    value={formik.values.email}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                     placeholder="you@domain.com"
                     className="w-full h-[52px] bg-[#1E293B] border border-[#334155] rounded-[12px] pl-[44px] text-white placeholder:text-[#94A3B8] outline-none focus:border-[#93C5FD]"
                   />
                 </div>
+                {formik.touched.email && formik.errors.email && (
+                  <p className="text-red-400 text-[13px] mt-[6px]">
+                    {formik.errors.email}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -115,13 +129,19 @@ export default function Signup() {
                   <input
                     name="password"
                     type="password"
-                    value={form.password}
-                    onChange={handleChange}
+                    value={formik.values.password}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                     placeholder="At least 8 characters"
                     className="w-full h-[52px] bg-[#1E293B] border border-[#334155] rounded-[12px] pl-[44px] pr-[44px] text-white placeholder:text-[#94A3B8] outline-none focus:border-[#93C5FD]"
                   />
                   <FiEye className="absolute right-[14px] top-1/2 -translate-y-1/2 text-white cursor-pointer" />
                 </div>
+                {formik.touched.password && formik.errors.password && (
+                  <p className="text-red-400 text-[13px] mt-[6px]">
+                    {formik.errors.password}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -133,13 +153,20 @@ export default function Signup() {
                   <input
                     name="confirmPassword"
                     type="password"
-                    value={form.confirmPassword}
-                    onChange={handleChange}
+                    value={formik.values.confirmPassword}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                     placeholder="Repeat your password"
                     className="w-full h-[52px] bg-[#1E293B] border border-[#334155] rounded-[12px] pl-[44px] pr-[44px] text-white placeholder:text-[#94A3B8] outline-none focus:border-[#93C5FD]"
                   />
                   <FiEye className="absolute right-[14px] top-1/2 -translate-y-1/2 text-white cursor-pointer" />
                 </div>
+                {formik.touched.confirmPassword &&
+                  formik.errors.confirmPassword && (
+                    <p className="text-red-400 text-[13px] mt-[6px]">
+                      {formik.errors.confirmPassword}
+                    </p>
+                  )}
               </div>
 
               <label className="flex items-start gap-2 text-[14px] text-[#CBD5E1] cursor-pointer">

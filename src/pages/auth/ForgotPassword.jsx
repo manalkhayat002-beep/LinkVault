@@ -7,26 +7,34 @@ import {
 } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 import { authService } from "../../services/authService";
 
 export default function ForgotPassword() {
-  const [email, setEmail] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-    try {
-      await authService.forgotPassword({ email });
-      navigate("/reset-password", { state: { email } });
-    } catch (err) {
-      setError(err.message);
-    }
-    setLoading(false);
-  };
+  const formik = useFormik({
+    initialValues: {
+      email: "",
+    },
+    validationSchema: Yup.object({
+      email: Yup.string()
+        .email("Enter a valid email")
+        .required("Email is required"),
+    }),
+    onSubmit: async (values, { setSubmitting }) => {
+      setError("");
+      try {
+        await authService.forgotPassword({ email: values.email });
+        navigate("/reset-password", { state: { email: values.email } });
+      } catch (err) {
+        setError(err.message);
+      }
+      setSubmitting(false);
+    },
+  });
 
   return (
     <div className="min-h-screen w-full bg-[#020618] flex justify-center overflow-y-auto">
@@ -47,7 +55,11 @@ export default function ForgotPassword() {
           </p>
 
           <div className="bg-[#0F172A] border border-[#1E293B] rounded-[20px] px-[28px] py-[28px] mt-[28px]">
-            <form onSubmit={handleSubmit} className="space-y-[18px]">
+            <form
+              onSubmit={formik.handleSubmit}
+              noValidate
+              className="space-y-[18px]"
+            >
               <div>
                 <label className="text-white text-[13px] font-bold tracking-wide">
                   REGISTERED EMAIL
@@ -55,14 +67,24 @@ export default function ForgotPassword() {
                 <div className="relative mt-[8px]">
                   <FiMail className="absolute left-[14px] top-1/2 -translate-y-1/2 text-[#94A3B8]" />
                   <input
+                    name="email"
                     type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    value={formik.values.email}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                     placeholder="you@domain.com"
-                    className="w-full h-[52px] bg-[#1E293B] border border-[#334155] rounded-[12px] pl-[44px] text-white placeholder:text-[#94A3B8] outline-none focus:border-[#93C5FD]"
+                    className={`w-full h-[52px] bg-[#1E293B] border rounded-[12px] pl-[44px] text-white placeholder:text-[#94A3B8] outline-none focus:border-[#93C5FD] ${
+                      formik.touched.email && formik.errors.email
+                        ? "border-red-500"
+                        : "border-[#334155]"
+                    }`}
                   />
                 </div>
+                {formik.touched.email && formik.errors.email && (
+                  <p className="text-red-400 text-xs mt-1">
+                    {formik.errors.email}
+                  </p>
+                )}
               </div>
 
               {error && (
@@ -71,10 +93,11 @@ export default function ForgotPassword() {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={formik.isSubmitting}
                 className="w-full h-[52px] bg-white text-black font-semibold rounded-[12px] flex items-center justify-center gap-2 hover:bg-[#E2E8F0]"
               >
-                <FiSend /> {loading ? "Loading..." : "Send Verification Code"}{" "}
+                <FiSend />{" "}
+                {formik.isSubmitting ? "Loading..." : "Send Verification Code"}{" "}
                 <FiArrowRight />
               </button>
             </form>
