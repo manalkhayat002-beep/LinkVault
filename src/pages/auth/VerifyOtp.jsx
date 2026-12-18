@@ -3,14 +3,12 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { authService } from "../../services/authService";
-
+import { FiShield, FiMail } from "react-icons/fi";
 export default function VerifyOtp() {
   const navigate = useNavigate();
   const location = useLocation();
   const email =
-  location.state?.email?.email ||
-  location.state?.email ||
-  "alex@example.com";
+    location.state?.email?.email || location.state?.email || "alex@example.com";
   const mode = location.state?.mode;
   const [error, setError] = useState("");
   const [attemptsLeft, setAttemptsLeft] = useState(5);
@@ -84,7 +82,7 @@ export default function VerifyOtp() {
     <div className="fixed inset-0 bg-[#020618] flex items-center justify-center px-6 overflow-hidden">
       <div className="w-full max-w-[520px] mx-auto flex flex-col items-center text-center">
         <div className="flex items-center gap-2 bg-[#0F172A] text-white text-xs px-3 py-1.5 rounded-full border border-[#334155]">
-          🛡️ Identity Verification
+          <FiShield /> Identity Verification
         </div>
 
         <h1 className="text-white text-[32px] font-bold mt-4">
@@ -101,8 +99,9 @@ export default function VerifyOtp() {
           className="w-full bg-[#0F172A] border border-[#334155] rounded-[12px] px-[24px] py-[24px] mt-6"
         >
           <div className="flex items-center justify-between bg-[#1E293B] border border-[#334155] rounded-[8px] px-3 py-3">
-            <span className="flex-1 min-w-0 truncate text-left text-white text-sm">
-              ✉️ {email}
+            <span className="flex items-center gap-2 flex-1 min-w-0 truncate text-left text-white text-sm">
+              <FiMail />
+              {email}
             </span>
             <button
               type="button"
