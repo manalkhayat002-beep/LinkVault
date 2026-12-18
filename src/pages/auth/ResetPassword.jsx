@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate, useLocation, Link } from "react-router-dom";
+import { FiKey, FiLock, FiEye, FiEyeOff, FiMail, FiShield } from "react-icons/fi";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { authService } from "../../services/authService";
@@ -7,30 +8,41 @@ import { authService } from "../../services/authService";
 export default function ResetPassword() {
   const navigate = useNavigate();
   const location = useLocation();
-  const email = location.state?.email || "alex@example.com";
+  const email = location.state?.email || "";
+  const otp = location.state?.otp || "";
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState("");
-  const [attemptsLeft, setAttemptsLeft] = useState(5);
-  const [resendDisabled, setResendDisabled] = useState(false);
-  const inputsRef = useRef([]);
 
   const formik = useFormik({
     initialValues: {
-      otp: ["", "", "", ""],
+      newPassword: "",
+      confirmPassword: "",
     },
     validationSchema: Yup.object({
-      otp: Yup.array()
-        .of(Yup.string().matches(/^[0-9]$/, "Must be a digit"))
-        .test(
-          "full",
-          "OTP must be 4 digits",
-          (value) => value && value.join("").length === 4,
-        ),
+      newPassword: Yup.string()
+        .min(8, "Password must be at least 8 characters")
+        .matches(/[A-Z]/, "Password must have 1 uppercase letter")
+        .matches(/[a-z]/, "Password must have 1 lowercase letter")
+        .matches(/[0-9]/, "Password must have 1 number")
+        .matches(
+          /[@$!%*?&]/,
+          "Password must have 1 special character (@$!%*?&)",
+        )
+        .required("Password is required"),
+      confirmPassword: Yup.string()
+        .oneOf([Yup.ref("newPassword")], "Passwords don't match")
+        .required("Confirm your password"),
     }),
     onSubmit: async (values, { setSubmitting }) => {
       setError("");
-      const code = values.otp.join("");
       try {
-        await authService.verifyOtp({ email, otp: code });
+        await authService.resetPassword({
+          email,
+          otp,
+          newPassword: values.newPassword,
+          confirmNewPassword: values.confirmPassword,
+        });
         navigate("/login");
       } catch (err) {
         setError(err.message);
@@ -39,125 +51,109 @@ export default function ResetPassword() {
     },
   });
 
-  const handleChange = (value, index) => {
-    if (/^[0-9]?$/.test(value)) {
-      const newOtp = [...formik.values.otp];
-      newOtp[index] = value;
-      formik.setFieldValue("otp", newOtp);
-      if (value && index < 3) inputsRef.current[index + 1]?.focus();
-    }
-  };
-
-  const handleKeyDown = (e, index) => {
-    if (e.key === "Backspace" && !formik.values.otp[index] && index > 0) {
-      inputsRef.current[index - 1]?.focus();
-    }
-  };
-
-  const handleResend = async () => {
-    setError("");
-    try {
-      const data = await authService.resendOtp({ email });
-      if (data.attemptsLeft !== undefined) setAttemptsLeft(data.attemptsLeft);
-      else setAttemptsLeft(attemptsLeft - 1);
-    } catch (err) {
-      setError(err.message);
-      if (err.message.includes("Too Many") || err.message.includes("1 hour"))
-        setResendDisabled(true);
-    }
-  };
-
   return (
-    <div className="w-full min-h-screen bg-[#020618] flex items-center justify-center px-6 py-10">
-      <div className="w-full max-w-[460px] mx-auto flex flex-col items-center text-center">
-        <div className="flex items-center gap-2 bg-[#FFFFFF]/10 text-[#FFFFFF] text-xs px-3 py-1.5 rounded-full border border-[#FFFFFF]/10">
-          🛡️ Identity Verification
+    <div className="fixed inset-0 bg-[#020618] flex flex-col items-center justify-center px-6 overflow-hidden text-white">
+      <span className="bg-[#0F172A] border border-[#334155] px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2">
+        <FiKey className="text-[#60A5FA]" />
+        Security Verification
+      </span>
+
+      <h1 className="text-[36px] leading-[1.1] font-extrabold mt-5 mb-3 text-center">
+        Reset Your Password
+      </h1>
+
+      <p className="text-[#94A3B8] text-[15px] text-center max-w-[480px] leading-relaxed">
+        Enter your 4-digit OTP code and choose a new secure password for your
+        vault.
+      </p>
+
+      <form
+        onSubmit={formik.handleSubmit}
+        noValidate
+        className="w-full max-w-[560px] bg-[#0F172A] border border-[#334155] rounded-[20px] px-[28px] py-[28px] mt-7"
+      >
+        <div className="flex items-center justify-between bg-[#1E293B] border border-[#334155] rounded-[12px] px-4 py-3.5">
+          <span className="flex items-center gap-2 min-w-0">
+            <FiMail className="text-[#60A5FA] shrink-0" />
+            <span className="truncate text-sm">{email}</span>
+          </span>
+          <span className="flex items-center gap-1.5 text-green-400 text-sm font-medium shrink-0 ml-2">
+            <FiShield />
+            Verified Email
+          </span>
         </div>
 
-        <h1 className="text-[#FFFFFF] text-[32px] font-bold mt-4">
-          Enter verification code
-        </h1>
-        <p className="text-[#FFFFFF]/60 text-sm mt-2 leading-5">
-          We sent a 4-digit confirmation code to your email. Enter it below to
-          verify your identity.
+        <p className="text-[13px] font-bold tracking-wide mt-6 mb-2">
+          NEW PASSWORD
         </p>
-
-        <form
-          onSubmit={formik.handleSubmit}
-          noValidate
-          className="w-full bg-[#0F172BF2] border border-[#FFFFFF]/10 rounded-2xl p-6 mt-8"
-        >
-          <div className="flex items-center justify-between bg-[#FFFFFF]/5 border border-[#FFFFFF]/10 rounded-xl px-4 py-3">
-            <span className="flex-1 min-w-0 truncate text-left text-[#FFFFFF] text-sm">
-              ✉️ {email}
-            </span>
-            <button
-              type="button"
-              onClick={() => navigate("/signup")}
-              className="shrink-0 ml-2 text-[#FFFFFF] text-sm underline"
-            >
-              Change
-            </button>
-          </div>
-
-          <p className="text-[#FFFFFF] text-xs tracking-widest mt-6">
-            4-DIGIT SECURITY CODE
+        <div className="flex items-center bg-[#1E293B] border border-[#334155] rounded-[12px] px-4 py-3.5">
+          <FiLock className="w-5 h-5 text-[#94A3B8] mr-2 shrink-0" />
+          <input
+            name="newPassword"
+            type={showNew ? "text" : "password"}
+            value={formik.values.newPassword}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            placeholder="At least 8 characters"
+            className="bg-transparent outline-none w-full text-white placeholder:text-[#64748B]"
+          />
+          <span onClick={() => setShowNew(!showNew)} className="cursor-pointer">
+            {showNew ? <FiEyeOff /> : <FiEye />}
+          </span>
+        </div>
+        {formik.touched.newPassword && formik.errors.newPassword && (
+          <p className="text-red-400 text-xs mt-1">
+            {formik.errors.newPassword}
           </p>
+        )}
 
-          <div className="flex justify-center gap-2.5 mt-4">
-            {formik.values.otp.map((digit, index) => (
-              <input
-                key={index}
-                ref={(el) => (inputsRef.current[index] = el)}
-                type="text"
-                maxLength={1}
-                value={digit}
-                onChange={(e) => handleChange(e.target.value, index)}
-                onBlur={formik.handleBlur}
-                onKeyDown={(e) => handleKeyDown(e, index)}
-                className="flex-1 min-w-0 max-w-[52px] aspect-square bg-[#FFFFFF]/10 border border-[#FFFFFF]/10 rounded-lg text-[#FFFFFF] text-center text-xl outline-none"
-              />
-            ))}
-          </div>
-
-          {formik.touched.otp && formik.errors.otp && (
-            <p className="text-red-400 text-sm mt-4">{formik.errors.otp}</p>
-          )}
-          {error && <p className="text-red-400 text-sm mt-4">{error}</p>}
-
-          <div className="bg-[#FFFFFF]/5 rounded-xl py-3 mt-5">
-            <p className="text-[#FFFFFF]/60 text-xs">
-              Didn't get a code?{" "}
-              <button
-                type="button"
-                onClick={handleResend}
-                disabled={resendDisabled}
-                className="text-[#FFFFFF] underline disabled:opacity-50"
-              >
-                {resendDisabled
-                  ? "Try again in 1 hour"
-                  : `Resend (${attemptsLeft} left)`}
-              </button>
-            </p>
-          </div>
-
-          <button
-            type="submit"
-            disabled={formik.isSubmitting}
-            className="w-full bg-[#FFFFFF] text-[#020618] font-medium py-3 rounded-xl mt-4"
+        <p className="text-[13px] font-bold tracking-wide mt-5 mb-2">
+          CONFIRM NEW PASSWORD
+        </p>
+        <div className="flex items-center bg-[#1E293B] border border-[#334155] rounded-[12px] px-4 py-3.5">
+          <FiLock className="w-5 h-5 text-[#94A3B8] mr-2 shrink-0" />
+          <input
+            name="confirmPassword"
+            type={showConfirm ? "text" : "password"}
+            value={formik.values.confirmPassword}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            placeholder="Repeat your new password"
+            className="bg-transparent outline-none w-full text-white placeholder:text-[#64748B]"
+          />
+          <span
+            onClick={() => setShowConfirm(!showConfirm)}
+            className="cursor-pointer"
           >
-            {formik.isSubmitting ? "Loading..." : "Verify & Continue →"}
-          </button>
+            {showConfirm ? <FiEyeOff /> : <FiEye />}
+          </span>
+        </div>
+        {formik.touched.confirmPassword && formik.errors.confirmPassword && (
+          <p className="text-red-400 text-xs mt-1">
+            {formik.errors.confirmPassword}
+          </p>
+        )}
 
-          <button
-            type="button"
-            onClick={() => navigate("/forgot-password")}
-            className="w-full text-[#FFFFFF]/70 text-sm mt-4"
-          >
-            ← Back to Request Code
-          </button>
-        </form>
-      </div>
+        {error && (
+          <p className="text-red-400 text-sm text-center mt-4">{error}</p>
+        )}
+
+        <button
+          type="submit"
+          disabled={formik.isSubmitting}
+          className="w-full py-3.5 rounded-[12px] bg-white text-[#020618] font-semibold cursor-pointer mt-6 flex items-center justify-center gap-2"
+        >
+          <FiKey />
+          {formik.isSubmitting ? "Loading..." : "Reset Password"}
+        </button>
+
+        <p className="text-sm mt-5 text-center text-[#94A3B8]">
+          Remember your credentials?{" "}
+          <Link to="/login" className="font-bold text-white">
+            Sign In
+          </Link>
+        </p>
+      </form>
     </div>
   );
 }

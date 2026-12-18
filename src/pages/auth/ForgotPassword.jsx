@@ -28,7 +28,7 @@ export default function ForgotPassword() {
       setError("");
       try {
         await authService.forgotPassword({ email: values.email });
-        navigate("/reset-password", { state: { email: values.email } });
+        navigate("/verify-otp", { state: { email: values, mode: "reset" } });
       } catch (err) {
         setError(err.message);
       }
@@ -37,78 +37,72 @@ export default function ForgotPassword() {
   });
 
   return (
-    <div className="min-h-screen w-full bg-[#020618] flex justify-center overflow-y-auto">
-      <div className="w-full max-w-[1536px] px-[24px] py-[141px] flex justify-center">
-        <div className="w-full max-w-[560px] mx-auto">
-          <div className="flex justify-center">
-            <div className="flex items-center gap-2 bg-[#1E293B] border border-[#334155] text-[#93C5FD] text-[14px] font-semibold px-[16px] py-[6px] rounded-full">
-              <FiKey /> Password Recovery
-            </div>
+    <div className="fixed inset-0 bg-[#020618] flex items-center justify-center px-6 py-6">
+      <div className="w-full max-w-[520px] mx-auto">
+        <div className="flex justify-center">
+          <div className="flex items-center gap-2 bg-[#0F172A] border border-[#334155] text-white text-xs px-3 py-1.5 rounded-full">
+            <FiKey className="text-[#60A5FA]" /> Password Recovery
           </div>
+        </div>
 
-          <h1 className="text-white text-[36px] font-extrabold text-center mt-[20px] leading-tight">
-            Reset your password
-          </h1>
-          <p className="text-[#94A3B8] text-[16px] text-center mt-[12px] leading-relaxed">
-            Forgot your password? Enter your email address and we will send you
-            a 4-digit verification code to reset it.
-          </p>
+        <h1 className="text-white text-[32px] font-bold text-center mt-4 leading-tight">
+          Reset your password
+        </h1>
+        <p className="text-[#94A3B8] text-sm text-center mt-2 leading-5">
+          Forgot your password? Enter your email address and we will send you a
+          4-digit verification code to reset it.
+        </p>
 
-          <div className="bg-[#0F172A] border border-[#1E293B] rounded-[20px] px-[28px] py-[28px] mt-[28px]">
-            <form
-              onSubmit={formik.handleSubmit}
-              noValidate
-              className="space-y-[18px]"
-            >
-              <div>
-                <label className="text-white text-[13px] font-bold tracking-wide">
-                  REGISTERED EMAIL
-                </label>
-                <div className="relative mt-[8px]">
-                  <FiMail className="absolute left-[14px] top-1/2 -translate-y-1/2 text-[#94A3B8]" />
-                  <input
-                    name="email"
-                    type="email"
-                    value={formik.values.email}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    placeholder="you@domain.com"
-                    className={`w-full h-[52px] bg-[#1E293B] border rounded-[12px] pl-[44px] text-white placeholder:text-[#94A3B8] outline-none focus:border-[#93C5FD] ${
-                      formik.touched.email && formik.errors.email
-                        ? "border-red-500"
-                        : "border-[#334155]"
-                    }`}
-                  />
-                </div>
-                {formik.touched.email && formik.errors.email && (
-                  <p className="text-red-400 text-xs mt-1">
-                    {formik.errors.email}
-                  </p>
-                )}
+        <div className="bg-[#0F172A] border border-[#334155] rounded-[12px] px-[24px] py-[24px] mt-6">
+          <form onSubmit={formik.handleSubmit} noValidate className="space-y-4">
+            <div>
+              <label className="text-white text-xs font-bold">
+                REGISTERED EMAIL
+              </label>
+              <div className="relative mt-2">
+                <FiMail className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                <input
+                  name="email"
+                  type="email"
+                  value={formik.values.email}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  placeholder="you@domain.com"
+                  className={`w-full py-3 bg-[#1E293B] border rounded-[8px] pl-10 pr-3 text-white placeholder:text-[#64748B] outline-none focus:border-[#60A5FA] ${
+                    formik.touched.email && formik.errors.email
+                      ? "border-red-500"
+                      : "border-[#334155]"
+                  }`}
+                />
               </div>
-
-              {error && (
-                <p className="text-red-400 text-[14px] text-center">{error}</p>
+              {formik.touched.email && formik.errors.email && (
+                <p className="text-red-400 text-xs mt-1">
+                  {formik.errors.email}
+                </p>
               )}
+            </div>
 
-              <button
-                type="submit"
-                disabled={formik.isSubmitting}
-                className="w-full h-[52px] bg-white text-black font-semibold rounded-[12px] flex items-center justify-center gap-2 hover:bg-[#E2E8F0]"
-              >
-                <FiSend />{" "}
-                {formik.isSubmitting ? "Loading..." : "Send Verification Code"}{" "}
-                <FiArrowRight />
-              </button>
-            </form>
+            {error && (
+              <p className="text-red-400 text-sm text-center">{error}</p>
+            )}
 
-            <Link
-              to="/login"
-              className="flex items-center justify-center gap-1 text-[#94A3B8] text-[13px] mt-[20px] hover:text-white"
+            <button
+              type="submit"
+              disabled={formik.isSubmitting}
+              className="w-full py-3 bg-white text-[#020618] font-semibold rounded-[8px] flex items-center justify-center gap-2"
             >
-              <FiArrowLeft /> Back to Sign In
-            </Link>
-          </div>
+              <FiSend />{" "}
+              {formik.isSubmitting ? "Loading..." : "Send Verification Code"}{" "}
+              <FiArrowRight />
+            </button>
+          </form>
+
+          <Link
+            to="/login"
+            className="flex items-center justify-center gap-1 text-[#94A3B8] text-[13px] mt-4 hover:text-white"
+          >
+            <FiArrowLeft /> Back to Sign In
+          </Link>
         </div>
       </div>
     </div>

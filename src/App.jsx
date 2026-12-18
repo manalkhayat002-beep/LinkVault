@@ -2,9 +2,9 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { AuthLayout } from "./layouts/AuthLayout";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
-import ResetPassword from "./pages/auth/ResetPassword";
+import VerifyOtp from "./pages/auth/VerifyOtp";
 import ForgotPassword from "./pages/auth/ForgotPassword";
-import Otp from "./pages/auth/Otp";
+import ResetPassword from "./pages/auth/ResetPassword";
 import "./index.css";
 
 function Home() {
@@ -31,14 +31,19 @@ function App() {
   return (
     <Routes>
       <Route element={<AuthLayout />}>
-        <Route path="/" element={token ? <Navigate to="/home" /> : <Navigate to="/login" />} />
+        <Route
+          path="/"
+          element={token ? <Navigate to="/home" /> : <Navigate to="/login" />}
+        />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/verify-otp" element={<ResetPassword />} />
-        <Route path="/otp" element={<ResetPassword />} />
+        <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<Otp />} />
-        <Route path="/home" element={token ? <Home /> : <Navigate to="/login" />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route
+          path="/home"
+          element={token ? <Home /> : <Navigate to="/login" />}
+        />
       </Route>
     </Routes>
   );
