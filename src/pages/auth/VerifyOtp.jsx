@@ -1,9 +1,9 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { authService } from "../../services/authService";
-import { FiShield, FiMail } from "react-icons/fi";
+import { FiShield, FiMail, FiCheckCircle } from "react-icons/fi";
 export default function VerifyOtp() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -13,6 +13,13 @@ export default function VerifyOtp() {
   const [error, setError] = useState("");
   const [attemptsLeft, setAttemptsLeft] = useState(5);
   const [resendDisabled, setResendDisabled] = useState(false);
+  const [seconds, setSeconds] = useState(60);
+
+  useEffect(() => {
+    if (seconds <= 0) return;
+    const t = setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => clearTimeout(t);
+  }, [seconds]);
   const inputsRef = useRef([]);
 
   const formik = useFormik({
@@ -62,6 +69,7 @@ export default function VerifyOtp() {
 
   const handleResend = async () => {
     setError("");
+    setSeconds(60);
     try {
       if (mode === "reset") {
         await authService.forgotPassword({ email });
@@ -145,12 +153,14 @@ export default function VerifyOtp() {
               <button
                 type="button"
                 onClick={handleResend}
-                disabled={resendDisabled}
+                disabled={resendDisabled || seconds > 0}
                 className="text-[#60A5FA] underline disabled:opacity-50"
               >
                 {resendDisabled
                   ? "Try again in 1 hour"
-                  : `Resend (${attemptsLeft} left)`}
+                  : seconds > 0
+                    ? `Resend in 00:${String(seconds).padStart(2, "0")}`
+                    : "Resend"}
               </button>
             </p>
           </div>
@@ -160,7 +170,14 @@ export default function VerifyOtp() {
             disabled={formik.isSubmitting}
             className="w-full bg-white text-[#020618] font-semibold py-3 rounded-[8px] mt-4"
           >
-            {formik.isSubmitting ? "Loading..." : "Verify & Continue →"}
+            {formik.isSubmitting ? (
+              "Verifying..."
+            ) : (
+              <>
+                <FiCheckCircle className="inline mr-2 -mt-1" />
+                Verify & Continue -&gt;
+              </>
+            )}
           </button>
 
           <button
